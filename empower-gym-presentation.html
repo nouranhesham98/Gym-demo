@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Empower Gym — نظام الإدارة</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Barlow+Condensed:wght@700;900&display=swap');
+:root{--red:#D42B2B;--red2:#FF3B3B;--red3:#A81E1E;--glow:rgba(212,43,43,0.4);--d0:#000;--d1:#0A0A0A;--d2:#141414;--d3:#1E1E1E;--d4:#282828;--d5:#323232;--w:#fff;--m:#888;--dim:#444;--ok:#22C55E;--warn:#F59E0B;--err:#EF4444;--blue:#3B82F6;}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:'Cairo',sans-serif;color:var(--w);}
+
+/* ══ INTRO ══ */
+#intro{position:fixed;inset:0;z-index:9999;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;}
+.intro-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 50%,rgba(212,43,43,0.18) 0%,transparent 70%);animation:pulseBg 3s ease-in-out infinite;}
+@keyframes pulseBg{0%,100%{opacity:0.6;}50%{opacity:1;}}
+.intro-lines{position:absolute;inset:0;overflow:hidden;}
+.intro-lines span{position:absolute;width:1px;background:linear-gradient(180deg,transparent,rgba(212,43,43,0.3),transparent);animation:lineDown 2.5s linear infinite;}
+@keyframes lineDown{0%{transform:translateY(-100%);opacity:0;}20%{opacity:1;}80%{opacity:1;}100%{transform:translateY(100vh);opacity:0;}}
+.intro-logo{position:relative;text-align:center;animation:logoIn 1s cubic-bezier(0.16,1,0.3,1) 0.3s both;}
+@keyframes logoIn{from{opacity:0;transform:scale(0.8) translateY(20px);}to{opacity:1;transform:scale(1) translateY(0);}}
+.intro-icon{width:96px;height:96px;margin:0 auto 20px;background:linear-gradient(135deg,var(--red),var(--red3));border-radius:28px;display:flex;align-items:center;justify-content:center;font-size:48px;box-shadow:0 0 60px var(--glow),0 0 120px rgba(212,43,43,0.2);animation:iconPulse 2s ease-in-out 1.5s infinite;}
+@keyframes iconPulse{0%,100%{box-shadow:0 0 60px var(--glow);}50%{box-shadow:0 0 80px var(--glow),0 0 160px rgba(212,43,43,0.3);}}
+.intro-title{font-family:'Barlow Condensed',sans-serif;font-size:72px;font-weight:900;letter-spacing:8px;line-height:1;}
+.intro-title .e{color:var(--red);}
+.intro-sub{font-size:12px;letter-spacing:5px;color:var(--m);margin-top:8px;text-transform:uppercase;animation:fadeIn 0.8s ease 1.2s both;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.intro-divider{width:0;height:1px;background:var(--red);margin:24px auto;animation:expandLine 0.8s ease 1.4s both;}
+@keyframes expandLine{from{width:0;}to{width:120px;}}
+.intro-tagline{font-size:16px;color:var(--m);animation:fadeIn 0.8s ease 1.8s both;}
+.intro-tagline strong{color:var(--w);}
+.intro-btn{margin-top:36px;padding:16px 40px;background:linear-gradient(90deg,var(--red),var(--red3));border:none;border-radius:14px;color:#fff;font-family:'Cairo',sans-serif;font-size:16px;font-weight:700;cursor:pointer;letter-spacing:2px;box-shadow:0 8px 32px var(--glow);animation:fadeIn 0.8s ease 2.2s both;transition:all 0.2s;position:relative;overflow:hidden;}
+.intro-btn:hover{transform:translateY(-2px);box-shadow:0 12px 40px var(--glow);}
+.intro-skip{position:absolute;bottom:24px;right:24px;font-size:11px;color:var(--dim);cursor:pointer;transition:color 0.2s;animation:fadeIn 0.8s ease 2.5s both;}
+.intro-skip:hover{color:var(--m);}
+
+/* ══ APP ══ */
+#app{display:none;width:100%;height:100%;flex-direction:column;opacity:0;}
+#app.visible{display:flex;}
+#app.fadeIn{animation:appIn 0.8s ease forwards;}
+@keyframes appIn{from{opacity:0;}to{opacity:1;}}
+
+/* ── TOPBAR ── */
+.topbar{height:56px;background:var(--d2);border-bottom:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;padding:0 24px;gap:16px;flex-shrink:0;position:relative;z-index:100;}
+.tb-logo{display:flex;align-items:center;gap:10px;font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:900;letter-spacing:3px;}
+.tb-logo .bolt{width:30px;height:30px;background:linear-gradient(135deg,var(--red),var(--red3));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;box-shadow:0 0 12px var(--glow);}
+.tb-logo .e{color:var(--red);}
+.tb-nav{display:flex;gap:2px;margin-right:auto;}
+.tb-tab{padding:7px 16px;border-radius:8px;font-size:12px;font-weight:600;color:var(--m);cursor:pointer;transition:all 0.15s;display:flex;align-items:center;gap:7px;}
+.tb-tab:hover{background:var(--d3);color:var(--w);}
+.tb-tab.active{background:rgba(212,43,43,0.15);color:var(--red);}
+.tb-tab .tb-badge{background:var(--red);color:#fff;font-size:9px;font-weight:700;padding:1px 6px;border-radius:20px;}
+.tb-right{display:flex;align-items:center;gap:10px;}
+.tb-btn{padding:7px 16px;border-radius:8px;border:none;font-family:'Cairo',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:all 0.15s;}
+.tb-btn-ghost{background:transparent;color:var(--m);border:1px solid var(--d5);}
+.tb-btn-ghost:hover{border-color:var(--red);color:var(--red);}
+.tb-btn-red{background:linear-gradient(90deg,var(--red),var(--red3));color:#fff;box-shadow:0 3px 12px var(--glow);}
+.tb-btn-red:hover{transform:translateY(-1px);}
+.notif{width:34px;height:34px;background:var(--d3);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer;position:relative;}
+.notif::after{content:'';position:absolute;top:6px;right:6px;width:7px;height:7px;background:var(--red);border-radius:50%;border:2px solid var(--d2);}
+
+/* ── CONTENT ── */
+.content{flex:1;overflow:hidden;position:relative;}
+.screen{position:absolute;inset:0;overflow-y:auto;padding:28px 32px;display:none;}
+.screen::-webkit-scrollbar{width:4px;}
+.screen::-webkit-scrollbar-thumb{background:var(--d5);border-radius:10px;}
+.screen.active{display:block;}
+.screen.slide-in{animation:slideIn 0.4s cubic-bezier(0.16,1,0.3,1) both;}
+@keyframes slideIn{from{opacity:0;transform:translateX(-24px);}to{opacity:1;transform:translateX(0);}}
+
+/* ══ DASHBOARD ══ */
+.dash-hero{background:linear-gradient(135deg,var(--d3) 0%,rgba(212,43,43,0.08) 100%);border:1px solid rgba(212,43,43,0.2);border-radius:20px;padding:28px 32px;display:flex;align-items:center;gap:32px;margin-bottom:24px;position:relative;overflow:hidden;}
+.dash-hero::before{content:'⚡';position:absolute;left:-20px;top:-20px;font-size:180px;opacity:0.04;line-height:1;user-select:none;}
+.hero-text h1{font-family:'Barlow Condensed',sans-serif;font-size:36px;font-weight:900;letter-spacing:2px;}
+.hero-text h1 span{color:var(--red);}
+.hero-text p{font-size:13px;color:var(--m);margin-top:4px;}
+.hero-stats{display:flex;gap:32px;margin-right:auto;}
+.hs{text-align:center;}
+.hs .v{font-family:'Barlow Condensed',sans-serif;font-size:40px;font-weight:900;color:var(--red);line-height:1;}
+.hs .l{font-size:11px;color:var(--m);margin-top:2px;}
+.count-num{display:inline-block;}
+
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;}
+.stat-card{background:var(--d2);border:1px solid rgba(255,255,255,0.06);border-radius:16px;padding:20px;position:relative;overflow:hidden;animation:cardIn 0.5s cubic-bezier(0.16,1,0.3,1) both;cursor:pointer;transition:transform 0.2s,border-color 0.2s;}
+.stat-card:hover{transform:translateY(-3px);border-color:rgba(212,43,43,0.3);}
+@keyframes cardIn{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+.stat-card:nth-child(1){animation-delay:0.05s;}.stat-card:nth-child(2){animation-delay:0.1s;}.stat-card:nth-child(3){animation-delay:0.15s;}.stat-card:nth-child(4){animation-delay:0.2s;}
+.stat-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;}
+.sc1::after{background:linear-gradient(90deg,var(--red),var(--red3));}
+.sc2::after{background:linear-gradient(90deg,var(--warn),#D97706);}
+.sc3::after{background:linear-gradient(90deg,var(--ok),#16A34A);}
+.sc4::after{background:linear-gradient(90deg,var(--blue),#1D4ED8);}
+.si{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:12px;}
+.sc1 .si{background:rgba(212,43,43,0.15);}.sc2 .si{background:rgba(245,158,11,0.15);}.sc3 .si{background:rgba(34,197,94,0.15);}.sc4 .si{background:rgba(59,130,246,0.15);}
+.sv{font-family:'Barlow Condensed',sans-serif;font-size:32px;font-weight:900;}
+.sl{font-size:11px;color:var(--m);margin-top:2px;}
+.sc-ch{font-size:10px;font-weight:600;margin-top:8px;display:flex;align-items:center;gap:3px;}
+.sc-ch.up{color:var(--ok);}.sc-ch.dn{color:var(--err);}
+
+.dash-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;margin-bottom:24px;}
+.card{background:var(--d2);border:1px solid rgba(255,255,255,0.06);border-radius:16px;padding:20px;animation:cardIn 0.5s cubic-bezier(0.16,1,0.3,1) 0.25s both;}
+.ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.ct{font-size:13px;font-weight:700;}
+.cl{font-size:11px;color:var(--red);cursor:pointer;font-weight:600;}
+.cl:hover{text-decoration:underline;}
+
+.chart-wrap{height:130px;display:flex;flex-direction:column;gap:4px;}
+.bars{display:flex;align-items:flex-end;gap:5px;flex:1;padding:8px;background:rgba(212,43,43,0.04);border-radius:10px;}
+.bw{flex:1;display:flex;align-items:flex-end;justify-content:center;}
+.b{width:100%;border-radius:4px 4px 0 0;background:linear-gradient(180deg,var(--red),var(--red3));opacity:0.5;transform:scaleY(0);transform-origin:bottom;animation:barUp 0.6s cubic-bezier(0.16,1,0.3,1) both;}
+.b.hi{opacity:1;box-shadow:0 -4px 12px var(--glow);}
+@keyframes barUp{to{transform:scaleY(1);}}
+.blabs{display:flex;gap:5px;padding:0 8px;}
+.blab{flex:1;text-align:center;font-size:9px;color:var(--dim);}
+
+.sched{display:flex;flex-direction:column;gap:8px;}
+.si-row{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--d3);border-radius:10px;border-right:2px solid var(--red);cursor:pointer;transition:background 0.15s;}
+.si-row:hover{background:var(--d4);}
+.si-row.y{border-right-color:var(--warn);}.si-row.g{border-right-color:var(--ok);}
+.si-row:nth-child(1){animation-delay:0.3s;}.si-row:nth-child(2){animation-delay:0.35s;}.si-row:nth-child(3){animation-delay:0.4s;}.si-row:nth-child(4){animation-delay:0.45s;}
+.st{font-size:11px;font-weight:700;color:var(--m);min-width:46px;}
+.sd h4{font-size:12px;font-weight:600;}.sd p{font-size:10px;color:var(--m);}
+.sc2b{margin-right:auto;font-size:10px;font-weight:700;color:var(--red);background:rgba(212,43,43,0.12);padding:2px 8px;border-radius:20px;}
+
+.mr{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.04);cursor:pointer;transition:background 0.1s;}
+.mr:hover{background:rgba(255,255,255,0.02);border-radius:8px;padding:10px 8px;}
+.mr:last-child{border-bottom:none;}
+.mav{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex-shrink:0;}
+.mi h4{font-size:12px;font-weight:600;}.mi p{font-size:10px;color:var(--m);}
+.ms{margin-right:auto;font-size:10px;font-weight:600;padding:3px 9px;border-radius:20px;}
+.ok{background:rgba(34,197,94,0.12);color:var(--ok);}.exp{background:rgba(239,68,68,0.12);color:var(--err);}.frz{background:rgba(59,130,246,0.12);color:var(--blue);}
+
+/* ══ MEMBERS ══ */
+.search-row{display:flex;gap:10px;margin-bottom:16px;}
+.srch{flex:1;display:flex;align-items:center;gap:8px;background:var(--d2);border:1px solid rgba(255,255,255,0.06);border-radius:10px;padding:10px 16px;transition:border-color 0.15s;}
+.srch:focus-within{border-color:rgba(212,43,43,0.4);}
+.srch input{border:none;outline:none;background:transparent;font-family:'Cairo',sans-serif;font-size:13px;color:#fff;flex:1;}
+.flt{padding:10px 16px;background:var(--d2);border:1px solid rgba(255,255,255,0.06);border-radius:10px;font-family:'Cairo',sans-serif;font-size:12px;color:var(--m);cursor:pointer;transition:all 0.15s;}
+.flt:hover{border-color:var(--red);color:var(--red);}
+.flt.active{border-color:var(--red);color:var(--red);background:rgba(212,43,43,0.1);}
+
+.mtable{background:var(--d2);border:1px solid rgba(255,255,255,0.06);border-radius:16px;overflow:hidden;}
+.mth{display:grid;grid-template-columns:2fr 1.2fr 1fr 1fr 1fr 0.6fr;padding:12px 20px;background:var(--d3);font-size:11px;font-weight:700;color:var(--dim);border-bottom:1px solid rgba(255,255,255,0.04);}
+.mtr{display:grid;grid-template-columns:2fr 1.2fr 1fr 1fr 1fr 0.6fr;padding:12px 20px;align-items:center;font-size:12px;border-bottom:1px solid rgba(255,255,255,0.03);cursor:pointer;transition:background 0.12s;animation:cardIn 0.4s ease both;}
+.mtr:hover{background:var(--d3);}
+.mtr:last-child{border-bottom:none;}
+.mc2{display:flex;align-items:center;gap:10px;}
+.tav{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;}
+.tn{font-weight:600;font-size:12px;}.tp{font-size:10px;color:var(--m);}
+.tag{display:inline-block;font-size:10px;font-weight:600;padding:2px 9px;border-radius:20px;}
+.tok{background:rgba(34,197,94,0.12);color:var(--ok);}.texp{background:rgba(239,68,68,0.12);color:var(--err);}.tfrz{background:rgba(59,130,246,0.12);color:var(--blue);}.tpend{background:rgba(245,158,11,0.12);color:var(--warn);}
+.dots{color:var(--dim);font-size:18px;cursor:pointer;transition:color 0.15s;padding:0 4px;}
+.dots:hover{color:var(--red);}
+
+/* ══ CLASSES ══ */
+.cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.ccard{background:var(--d2);border:1px solid rgba(255,255,255,0.06);border-radius:16px;padding:20px;cursor:pointer;transition:all 0.2s;animation:cardIn 0.5s cubic-bezier(0.16,1,0.3,1) both;}
+.ccard:hover{transform:translateY(-4px);border-color:rgba(212,43,43,0.4);box-shadow:0 12px 32px rgba(212,43,43,0.12);}
+.cchead{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px;}
+.ccemoji{font-size:28px;}.cccap{font-size:10px;font-weight:700;color:var(--m);background:var(--d3);padding:3px 8px;border-radius:20px;}
+.ccname{font-size:15px;font-weight:700;margin-bottom:2px;}.cctr{font-size:11px;color:var(--m);margin-bottom:10px;}
+.cctimes{display:flex;flex-direction:column;gap:4px;}
+.tp2{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--m);background:var(--d3);padding:4px 9px;border-radius:6px;}
+.tp2 span{font-weight:600;color:var(--w);}
+.cprog{margin-top:12px;}
+.plab{display:flex;justify-content:space-between;font-size:10px;color:var(--m);margin-bottom:4px;}
+.pbar{height:5px;background:var(--d4);border-radius:10px;overflow:hidden;}
+.pfill{height:100%;border-radius:10px;background:linear-gradient(90deg,var(--red),var(--red3));}
+
+/* ══ SUBSCRIPTIONS ══ */
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px;}
+.pcard{background:var(--d2);border:1px solid rgba(255,255,255,0.06);border-radius:18px;padding:24px 20px;position:relative;overflow:hidden;animation:cardIn 0.5s cubic-bezier(0.16,1,0.3,1) both;transition:all 0.2s;cursor:pointer;}
+.pcard:hover{transform:translateY(-3px);border-color:rgba(212,43,43,0.3);}
+.pcard.feat{background:linear-gradient(135deg,var(--d2) 0%,rgba(212,43,43,0.1) 100%);border-color:rgba(212,43,43,0.5);box-shadow:0 0 30px rgba(212,43,43,0.1);}
+.pbadge{position:absolute;top:12px;left:12px;background:var(--red);color:#fff;font-size:9px;font-weight:700;padding:3px 10px;border-radius:20px;}
+.pname{font-size:13px;font-weight:700;margin-bottom:3px;}.pdur{font-size:10px;color:var(--m);margin-bottom:12px;}
+.pprice{font-family:'Barlow Condensed',sans-serif;font-size:36px;font-weight:900;color:var(--red);}
+.pprice span{font-size:12px;font-weight:400;color:var(--m);}
+.pfeats{margin-top:12px;display:flex;flex-direction:column;gap:6px;}
+.pf{font-size:11px;display:flex;align-items:center;gap:6px;color:var(--m);}
+.fd{width:4px;height:4px;border-radius:50%;background:var(--red);flex-shrink:0;}
+.stbl{background:var(--d2);border:1px solid rgba(255,255,255,0.06);border-radius:16px;overflow:hidden;}
+.sth{display:grid;grid-template-columns:2fr 1.5fr 1fr 1fr 1fr 0.8fr;padding:12px 20px;background:var(--d3);font-size:11px;font-weight:700;color:var(--dim);border-bottom:1px solid rgba(255,255,255,0.04);}
+.str{display:grid;grid-template-columns:2fr 1.5fr 1fr 1fr 1fr 0.8fr;padding:12px 20px;align-items:center;font-size:12px;border-bottom:1px solid rgba(255,255,255,0.03);cursor:pointer;transition:background 0.12s;}
+.str:hover{background:var(--d3);}.str:last-child{border-bottom:none;}
+.pm{width:80px;height:4px;background:var(--d4);border-radius:10px;overflow:hidden;}
+.pmf{height:100%;background:linear-gradient(90deg,var(--red),var(--red3));border-radius:10px;}
+
+/* ══ BOOKINGS ══ */
+.bkhead{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;}
+.dpill{padding:8px 18px;border-radius:25px;font-size:12px;font-weight:700;cursor:pointer;background:var(--d2);color:var(--m);border:1px solid rgba(255,255,255,0.06);transition:all 0.15s;}
+.dpill.active{background:var(--red);color:#fff;border-color:var(--red);box-shadow:0 4px 16px var(--glow);}
+.dpill:hover:not(.active){border-color:rgba(212,43,43,0.3);color:var(--w);}
+.bkgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;}
+.bkcard{background:var(--d2);border:1px solid rgba(255,255,255,0.06);border-radius:14px;padding:16px;display:flex;gap:14px;align-items:flex-start;cursor:pointer;transition:all 0.2s;animation:cardIn 0.5s cubic-bezier(0.16,1,0.3,1) both;}
+.bkcard:hover{transform:translateY(-2px);border-color:rgba(212,43,43,0.3);box-shadow:0 8px 24px rgba(212,43,43,0.08);}
+.bktb{min-width:58px;text-align:center;background:rgba(212,43,43,0.1);border:1px solid rgba(212,43,43,0.2);border-radius:10px;padding:8px 4px;}
+.bktb .t{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:900;color:var(--red);}
+.bktb .ap{font-size:9px;color:var(--m);}
+.bki h4{font-size:13px;font-weight:700;}.bki p{font-size:10px;color:var(--m);margin-top:2px;}
+.bavs{display:flex;margin-top:8px;}
+.bav{width:24px;height:24px;border-radius:50%;border:2px solid var(--d2);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff;margin-left:-7px;}
+.bav:first-child{margin-left:0;}
+.bmore{width:24px;height:24px;border-radius:50%;background:var(--d4);border:2px solid var(--d2);display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;color:var(--m);margin-left:-7px;}
+.bcap{margin-right:auto;align-self:flex-start;font-size:10px;font-weight:600;padding:3px 9px;border-radius:20px;}
+
+/* ══ LIVE DOT ══ */
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--ok);animation:livePulse 1.5s ease-in-out infinite;}
+@keyframes livePulse{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,0.4);}50%{box-shadow:0 0 0 5px transparent;}}
+
+/* ══ TOAST ══ */
+.toast{position:fixed;bottom:24px;left:24px;background:var(--d3);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:12px 18px;font-size:12px;font-weight:600;box-shadow:0 8px 32px rgba(0,0,0,0.5);transform:translateY(16px);opacity:0;transition:all 0.3s cubic-bezier(0.16,1,0.3,1);z-index:9998;pointer-events:none;display:flex;align-items:center;gap:8px;}
+.toast.show{transform:translateY(0);opacity:1;}
+
+/* ══ MODAL OVERLAY ══ */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.75);backdrop-filter:blur(6px);z-index:5000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.25s ease;}
+.overlay.show{opacity:1;pointer-events:all;}
+.modal{background:var(--d2);border:1px solid rgba(255,255,255,0.08);border-radius:20px;width:520px;max-width:95vw;max-height:90vh;overflow-y:auto;transform:translateY(20px) scale(0.97);transition:all 0.3s cubic-bezier(0.16,1,0.3,1);box-shadow:0 24px 64px rgba(0,0,0,0.6),0 0 0 1px rgba(212,43,43,0.1);}
+.modal::-webkit-scrollbar{width:4px;}
+.modal::-webkit-scrollbar-thumb{background:var(--d5);border-radius:10px;}
+.overlay.show .modal{transform:translateY(0) scale(1);}
+
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid rgba(255,255,255,0.06);}
+.modal-title{font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px;}
+.modal-close{width:30px;height:30px;background:var(--d3);border-radius:8px;border:none;color:var(--m);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.15s;}
+.modal-close:hover{background:var(--d4);color:#fff;}
+.modal-body{padding:24px;}
+.modal-footer{padding:16px 24px;border-top:1px solid rgba(255,255,255,0.06);display:flex;gap:10px;justify-content:flex-end;}
+
+/* Form elements */
+.form-group{margin-bottom:16px;}
+.form-label{font-size:11px;font-weight:700;color:var(--m);margin-bottom:6px;display:block;text-transform:uppercase;letter-spacing:0.5px;}
+.form-input{width:100%;padding:10px 14px;background:var(--d3);border:1px solid rgba(255,255,255,0.08);border-radius:10px;color:#fff;font-family:'Cairo',sans-serif;font-size:13px;outline:none;transition:border-color 0.15s;}
+.form-input:focus{border-color:rgba(212,43,43,0.5);}
+.form-select{width:100%;padding:10px 14px;background:var(--d3);border:1px solid rgba(255,255,255,0.08);border-radius:10px;color:#fff;font-family:'Cairo',sans-serif;font-size:13px;outline:none;cursor:pointer;appearance:none;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+
+.btn-modal{padding:10px 20px;border-radius:10px;border:none;font-family:'Cairo',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all 0.15s;}
+.btn-cancel{background:var(--d3);color:var(--m);}
+.btn-cancel:hover{background:var(--d4);color:#fff;}
+.btn-save{background:linear-gradient(90deg,var(--red),var(--red3));color:#fff;box-shadow:0 3px 12px var(--glow);}
+.btn-save:hover{transform:translateY(-1px);}
+.btn-danger{background:rgba(239,68,68,0.15);color:var(--err);border:1px solid rgba(239,68,68,0.3);}
+.btn-danger:hover{background:rgba(239,68,68,0.25);}
+
+/* Member profile in modal */
+.profile-hero{display:flex;align-items:center;gap:16px;padding:0 0 20px;border-bottom:1px solid rgba(255,255,255,0.06);margin-bottom:20px;}
+.profile-av{width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;flex-shrink:0;}
+.profile-info h2{font-size:18px;font-weight:700;}
+.profile-info p{font-size:12px;color:var(--m);margin-top:2px;}
+.profile-stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px;}
+.pstat{background:var(--d3);border-radius:12px;padding:12px;text-align:center;}
+.pstat .pv{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:900;color:var(--red);}
+.pstat .pl{font-size:10px;color:var(--m);margin-top:2px;}
+.info-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.04);font-size:12px;}
+.info-row:last-child{border-bottom:none;}
+.info-row .lbl{color:var(--m);}
+.info-row .val{font-weight:600;}
+
+/* Notification panel */
+.notif-panel{background:var(--d2);border:1px solid rgba(255,255,255,0.08);border-radius:16px;width:340px;max-height:80vh;overflow-y:auto;position:fixed;top:64px;left:24px;z-index:4000;transform:translateY(-10px);opacity:0;pointer-events:none;transition:all 0.25s cubic-bezier(0.16,1,0.3,1);box-shadow:0 16px 48px rgba(0,0,0,0.5);}
+.notif-panel.show{transform:translateY(0);opacity:1;pointer-events:all;}
+.notif-panel::-webkit-scrollbar{width:3px;}
+.nph{padding:14px 16px;border-bottom:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;justify-content:space-between;}
+.nph h3{font-size:13px;font-weight:700;}
+.nph span{font-size:10px;color:var(--red);cursor:pointer;}
+.notif-item{display:flex;gap:12px;padding:12px 16px;border-bottom:1px solid rgba(255,255,255,0.04);cursor:pointer;transition:background 0.12s;}
+.notif-item:hover{background:var(--d3);}
+.notif-item:last-child{border-bottom:none;}
+.ni-dot{width:8px;height:8px;border-radius:50%;background:var(--red);flex-shrink:0;margin-top:5px;}
+.ni-dot.warn{background:var(--warn);}.ni-dot.ok{background:var(--ok);}
+.ni-text h4{font-size:12px;font-weight:600;}
+.ni-text p{font-size:10px;color:var(--m);margin-top:2px;}
+.ni-text .ni-time{font-size:9px;color:var(--dim);margin-top:4px;}
+
+/* Class detail in modal */
+.class-modal-header{display:flex;align-items:center;gap:16px;margin-bottom:20px;}
+.class-big-emoji{font-size:48px;}
+.trainer-row{display:flex;align-items:center;gap:10px;background:var(--d3);border-radius:12px;padding:12px 14px;margin-bottom:16px;}
+.trainer-av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--red),var(--red3));display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;}
+.trainer-info h4{font-size:13px;font-weight:600;}
+.trainer-info p{font-size:10px;color:var(--m);}
+.spots-bar-big{margin:16px 0;}
+.spots-bar-big .plab{display:flex;justify-content:space-between;font-size:12px;color:var(--m);margin-bottom:8px;}
+.spots-bar-big .plab strong{color:#fff;}
+.pbar-big{height:8px;background:var(--d4);border-radius:10px;overflow:hidden;}
+.pfill-big{height:100%;border-radius:10px;background:linear-gradient(90deg,var(--red),var(--red3));}
+.members-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;}
+.chip{display:flex;align-items:center;gap:6px;padding:5px 10px;background:var(--d3);border-radius:20px;font-size:11px;}
+.chip-av{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff;}
+
+@media(max-width:1100px){.stats-grid{grid-template-columns:repeat(2,1fr);}.dash-grid{grid-template-columns:1fr;}.cgrid{grid-template-columns:repeat(2,1fr);}.pgrid{grid-template-columns:repeat(2,1fr);}.bkgrid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<!-- INTRO -->
+<div id="intro">
+  <div class="intro-bg"></div>
+  <div class="intro-lines" id="ilines"></div>
+  <div class="intro-logo">
+    <div class="intro-icon">⚡</div>
+    <div class="intro-title">EMP<span class="e">⚡</span>WER</div>
+    <div class="intro-sub">GYM MANAGEMENT SYSTEM</div>
+    <div class="intro-divider"></div>
+    <div class="intro-tagline">نظام إدارة متكامل — <strong>أعضاء · حصص · اشتراكات · حجوزات</strong></div>
+    <button class="intro-btn" onclick="startApp()">ابدأ العرض التقديمي ⚡</button>
+  </div>
+  <div class="intro-skip" onclick="startApp()">تخطي ←</div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="topbar">
+    <div class="tb-logo">
+      <div class="bolt">⚡</div>
+      EMP<span class="e">⚡</span>WER
+    </div>
+    <div class="tb-nav">
+      <div class="tb-tab active" onclick="goTo('dashboard',this)">🏠 الرئيسية</div>
+      <div class="tb-tab" onclick="goTo('members',this)">👥 الأعضاء <span class="tb-badge">247</span></div>
+      <div class="tb-tab" onclick="goTo('classes',this)">🤸 الحصص</div>
+      <div class="tb-tab" onclick="goTo('subscriptions',this)">💳 الاشتراكات <span class="tb-badge">12</span></div>
+      <div class="tb-tab" onclick="goTo('bookings',this)">📅 الحجوزات</div>
+    </div>
+    <div class="tb-right">
+      <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--m);"><div class="live-dot"></div> مباشر</div>
+      <button class="tb-btn tb-btn-ghost" onclick="showToast('📊 جاري تصدير البيانات...')">📤 تصدير</button>
+      <button class="tb-btn tb-btn-red" onclick="openModal('modal-add-member')">⚡ إضافة عضو</button>
+      <div class="notif" onclick="toggleNotif()" id="notif-btn"></div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="screen active" id="screen-dashboard">
+      <div class="dash-hero">
+        <div class="hero-text">
+          <h1>EMP<span>⚡</span>WER GYM</h1>
+          <p>الخميس، 12 يونيو 2026 — لوحة التحكم الرئيسية</p>
+        </div>
+        <div class="hero-stats">
+          <div class="hs"><div class="v"><span class="count-num" data-target="247">0</span></div><div class="l">عضو نشط</div></div>
+          <div class="hs"><div class="v"><span class="count-num" data-target="42" data-suffix=".8K">0</span></div><div class="l">إيراد الشهر ج.م</div></div>
+          <div class="hs"><div class="v"><span class="count-num" data-target="18">0</span></div><div class="l">حصة نشطة</div></div>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card sc1" onclick="goTo('members',document.querySelectorAll('.tb-tab')[1])">
+          <div class="si">👥</div><div class="sv"><span class="count-num" data-target="247">0</span></div>
+          <div class="sl">إجمالي الأعضاء</div><div class="sc-ch up">▲ 12 عضو هذا الشهر</div>
+        </div>
+        <div class="stat-card sc2" onclick="goTo('classes',document.querySelectorAll('.tb-tab')[2])">
+          <div class="si">🤸</div><div class="sv"><span class="count-num" data-target="18">0</span></div>
+          <div class="sl">حصص نشطة</div><div class="sc-ch up">▲ 3 حصص جديدة</div>
+        </div>
+        <div class="stat-card sc3" onclick="openModal('modal-revenue')">
+          <div class="si">💰</div><div class="sv"><span class="count-num" data-target="42800">0</span></div>
+          <div class="sl">إيراد الشهر (ج.م)</div><div class="sc-ch up">▲ 11% عن الشهر السابق</div>
+        </div>
+        <div class="stat-card sc4" onclick="goTo('subscriptions',document.querySelectorAll('.tb-tab')[3])">
+          <div class="si">⚠️</div><div class="sv"><span class="count-num" data-target="14">0</span></div>
+          <div class="sl">اشتراكات تنتهي قريبًا</div><div class="sc-ch dn">▼ تحتاج تجديد هذا الأسبوع</div>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <div class="card">
+          <div class="ch"><div class="ct">📈 الإيرادات — آخر 6 شهور</div><span class="cl" onclick="openModal('modal-revenue')">تفاصيل ←</span></div>
+          <div class="chart-wrap">
+            <div class="bars" id="chartBars"></div>
+            <div class="blabs"><div class="blab">يناير</div><div class="blab">فبراير</div><div class="blab">مارس</div><div class="blab">أبريل</div><div class="blab">مايو</div><div class="blab">يونيو</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="ch"><div class="ct">🗓️ حصص اليوم</div><span class="cl" onclick="goTo('bookings',document.querySelectorAll('.tb-tab')[4])">الكل ←</span></div>
+          <div class="sched">
+            <div class="si-row" onclick="openClassModal('Chest & Back','💪','محمد علي','14','20','70')"><div class="st">7:00 ص</div><div class="sd"><h4>💪 Chest & Back</h4><p>محمد علي • قاعة A</p></div><div class="sc2b">14/20</div></div>
+            <div class="si-row y" onclick="openClassModal('Cardio Blast','🔥','أحمد سامي','20','20','100')"><div class="st">9:00 ص</div><div class="sd"><h4>🔥 Cardio Blast</h4><p>أحمد سامي • قاعة B</p></div><div class="sc2b" style="color:var(--warn);background:rgba(245,158,11,0.12)">20/20</div></div>
+            <div class="si-row g" onclick="openClassModal('HIIT Training','⚡','كريم حسن','8','15','53')"><div class="st">5:00 م</div><div class="sd"><h4>⚡ HIIT Training</h4><p>كريم حسن • قاعة C</p></div><div class="sc2b" style="color:var(--ok);background:rgba(34,197,94,0.12)">8/15</div></div>
+            <div class="si-row" onclick="openClassModal('Legs & Glutes','🦵','محمد علي','5','20','25')"><div class="st">7:00 م</div><div class="sd"><h4>🦵 Legs & Glutes</h4><p>محمد علي • قاعة A</p></div><div class="sc2b">5/20</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="ch"><div class="ct">👥 أحدث الأعضاء</div><span class="cl" onclick="goTo('members',document.querySelectorAll('.tb-tab')[1])">كل الأعضاء ←</span></div>
+        <div class="mr" onclick="openMemberModal('محمود رضا','م','#D42B2B','010-5555-2201','Chest & Back','شهري','30 يونيو 2026','نشط','47')"><div class="mav" style="background:linear-gradient(135deg,#D42B2B,#A81E1E)">م</div><div class="mi"><h4>محمود رضا</h4><p>اشتراك شهري — Chest & Back</p></div><div class="ms ok">نشط</div></div>
+        <div class="mr" onclick="openMemberModal('كريم أيمن','ك','#F59E0B','012-3344-5566','Open Gym','3 شهور','15 أغسطس 2026','نشط','23')"><div class="mav" style="background:linear-gradient(135deg,#F59E0B,#D97706)">ك</div><div class="mi"><h4>كريم أيمن</h4><p>اشتراك 3 شهور — Open Gym</p></div><div class="ms ok">نشط</div></div>
+        <div class="mr" onclick="openMemberModal('سامي حسن','س','#22C55E','011-7788-9900','HIIT','شهري','5 يونيو 2026','منتهي','0')"><div class="mav" style="background:linear-gradient(135deg,#22C55E,#16A34A)">س</div><div class="mi"><h4>سامي حسن</h4><p>اشتراك شهري — HIIT</p></div><div class="ms exp">منتهي</div></div>
+        <div class="mr" onclick="openMemberModal('عمر طارق','ع','#3B82F6','010-1122-3344','كل الحصص','سنوي','1 يناير 2027','مجمد','180')"><div class="mav" style="background:linear-gradient(135deg,#3B82F6,#1D4ED8)">ع</div><div class="mi"><h4>عمر طارق</h4><p>اشتراك سنوي — كل الحصص</p></div><div class="ms frz">مجمد</div></div>
+        <div class="mr" onclick="openMemberModal('يوسف إبراهيم','ي','#D42B2B','015-6677-8899','Cardio','6 شهور','20 سبتمبر 2026','نشط','99')"><div class="mav" style="background:linear-gradient(135deg,#D42B2B,#A81E1E)">ي</div><div class="mi"><h4>يوسف إبراهيم</h4><p>اشتراك 6 شهور — Cardio</p></div><div class="ms ok">نشط</div></div>
+      </div>
+    </div>
+
+    <!-- MEMBERS -->
+    <div class="screen" id="screen-members">
+      <div class="search-row">
+        <div class="srch"><span>🔍</span><input type="text" placeholder="ابحث باسم العضو أو رقم الهاتف..." oninput="filterMembers(this.value)"></div>
+        <button class="flt" id="flt-all" onclick="setFilter('all',this)">الكل</button>
+        <button class="flt active" id="flt-active" onclick="setFilter('active',this)">نشط</button>
+        <button class="flt" id="flt-exp" onclick="setFilter('exp',this)">منتهي</button>
+        <button class="flt" id="flt-frz" onclick="setFilter('frz',this)">مجمد</button>
+      </div>
+      <div class="mtable">
+        <div class="mth"><div>العضو</div><div>الاشتراك</div><div>الانتهاء</div><div>الحصة</div><div>الحالة</div><div></div></div>
+        <div class="mtr" data-status="active" onclick="openMemberModal('محمود رضا','م','#D42B2B','010-5555-2201','Chest & Back','شهري','30 يونيو 2026','نشط','47')"><div class="mc2"><div class="tav" style="background:linear-gradient(135deg,#D42B2B,#A81E1E)">م</div><div><div class="tn">محمود رضا</div><div class="tp">010-5555-2201</div></div></div><div>شهري</div><div>30 يونيو</div><div>Chest & Back</div><div><span class="tag tok">نشط</span></div><div class="dots" onclick="event.stopPropagation();openEditModal('محمود رضا')">⋯</div></div>
+        <div class="mtr" data-status="active" onclick="openMemberModal('كريم أيمن','ك','#F59E0B','012-3344-5566','Open Gym','3 شهور','15 أغسطس 2026','نشط','23')"><div class="mc2"><div class="tav" style="background:linear-gradient(135deg,#F59E0B,#D97706)">ك</div><div><div class="tn">كريم أيمن</div><div class="tp">012-3344-5566</div></div></div><div>3 شهور</div><div>15 أغسطس</div><div>Open Gym</div><div><span class="tag tok">نشط</span></div><div class="dots" onclick="event.stopPropagation();openEditModal('كريم أيمن')">⋯</div></div>
+        <div class="mtr" data-status="exp" onclick="openMemberModal('سامي حسن','س','#22C55E','011-7788-9900','HIIT','شهري','5 يونيو 2026','منتهي','0')"><div class="mc2"><div class="tav" style="background:linear-gradient(135deg,#22C55E,#16A34A)">س</div><div><div class="tn">سامي حسن</div><div class="tp">011-7788-9900</div></div></div><div>شهري</div><div>5 يونيو</div><div>HIIT</div><div><span class="tag texp">منتهي</span></div><div class="dots" onclick="event.stopPropagation();openEditModal('سامي حسن')">⋯</div></div>
+        <div class="mtr" data-status="frz" onclick="openMemberModal('عمر طارق','ع','#3B82F6','010-1122-3344','كل الحصص','سنوي','1 يناير 2027','مجمد','180')"><div class="mc2"><div class="tav" style="background:linear-gradient(135deg,#3B82F6,#1D4ED8)">ع</div><div><div class="tn">عمر طارق</div><div class="tp">010-1122-3344</div></div></div><div>سنوي</div><div>1 يناير 27</div><div>كل الحصص</div><div><span class="tag tfrz">مجمد</span></div><div class="dots" onclick="event.stopPropagation();openEditModal('عمر طارق')">⋯</div></div>
+        <div class="mtr" data-status="active" onclick="openMemberModal('يوسف إبراهيم','ي','#D42B2B','015-6677-8899','Cardio','6 شهور','20 سبتمبر 2026','نشط','99')"><div class="mc2"><div class="tav" style="background:linear-gradient(135deg,#D42B2B,#A81E1E)">ي</div><div><div class="tn">يوسف إبراهيم</div><div class="tp">015-6677-8899</div></div></div><div>6 شهور</div><div>20 سبتمبر</div><div>Cardio</div><div><span class="tag tok">نشط</span></div><div class="dots" onclick="event.stopPropagation();openEditModal('يوسف إبراهيم')">⋯</div></div>
+        <div class="mtr" data-status="active" onclick="openMemberModal('فارس خالد','ف','#F59E0B','010-9988-7766','Legs & Glutes','شهري','18 يونيو 2026','معلق','5')"><div class="mc2"><div class="tav" style="background:linear-gradient(135deg,#F59E0B,#D97706)">ف</div><div><div class="tn">فارس خالد</div><div class="tp">010-9988-7766</div></div></div><div>شهري</div><div>18 يونيو</div><div>Legs & Glutes</div><div><span class="tag tpend">معلق</span></div><div class="dots" onclick="event.stopPropagation();openEditModal('فارس خالد')">⋯</div></div>
+      </div>
+    </div>
+
+    <!-- CLASSES -->
+    <div class="screen" id="screen-classes">
+      <div class="cgrid">
+        <div class="ccard" onclick="openClassModal('Chest & Back','💪','محمد علي','14','20','70')"><div class="cchead"><div class="ccemoji">💪</div><div class="cccap">20 مقعد</div></div><div class="ccname">Chest & Back</div><div class="cctr">🏋️ محمد علي</div><div class="cctimes"><div class="tp2">☀️ <span>أحد - ثلاثاء - خميس</span> — 7:00 ص</div><div class="tp2">🌙 <span>إثنين - أربعاء</span> — 7:00 م</div></div><div class="cprog"><div class="plab"><span>الحجوزات</span><span>14 / 20</span></div><div class="pbar"><div class="pfill" style="width:70%"></div></div></div></div>
+        <div class="ccard" onclick="openClassModal('Cardio Blast','🔥','أحمد سامي','20','20','100')"><div class="cchead"><div class="ccemoji">🔥</div><div class="cccap">20 مقعد</div></div><div class="ccname">Cardio Blast</div><div class="cctr">🏋️ أحمد سامي</div><div class="cctimes"><div class="tp2">☀️ <span>سبت - إثنين - أربعاء</span> — 9:00 ص</div></div><div class="cprog"><div class="plab"><span>الحجوزات</span><span>20 / 20</span></div><div class="pbar"><div class="pfill" style="width:100%"></div></div></div></div>
+        <div class="ccard" onclick="openClassModal('HIIT Training','⚡','كريم حسن','8','15','53')"><div class="cchead"><div class="ccemoji">⚡</div><div class="cccap">15 مقعد</div></div><div class="ccname">HIIT Training</div><div class="cctr">🏋️ كريم حسن</div><div class="cctimes"><div class="tp2">🌙 <span>يومياً</span> — 5:00 م</div></div><div class="cprog"><div class="plab"><span>الحجوزات</span><span>8 / 15</span></div><div class="pbar"><div class="pfill" style="width:53%"></div></div></div></div>
+        <div class="ccard" onclick="openClassModal('Legs & Glutes','🦵','محمد علي','5','20','25')"><div class="cchead"><div class="ccemoji">🦵</div><div class="cccap">20 مقعد</div></div><div class="ccname">Legs & Glutes</div><div class="cctr">🏋️ محمد علي</div><div class="cctimes"><div class="tp2">🌙 <span>أحد - ثلاثاء - خميس</span> — 7:00 م</div></div><div class="cprog"><div class="plab"><span>الحجوزات</span><span>5 / 20</span></div><div class="pbar"><div class="pfill" style="width:25%"></div></div></div></div>
+        <div class="ccard" onclick="openClassModal('Mind & Core','🧠','لينا عمر','10','10','100')"><div class="cchead"><div class="ccemoji">🧠</div><div class="cccap">10 مقعد</div></div><div class="ccname">Mind & Core</div><div class="cctr">🏋️ لينا عمر</div><div class="cctimes"><div class="tp2">☀️ <span>سبت - إثنين</span> — 10:00 ص</div></div><div class="cprog"><div class="plab"><span>الحجوزات</span><span>10 / 10</span></div><div class="pbar"><div class="pfill" style="width:100%"></div></div></div></div>
+        <div class="ccard" style="border:1px dashed var(--d5);background:transparent;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;" onclick="openModal('modal-add-class')"><div style="font-size:32px;opacity:0.4">➕</div><div style="font-size:13px;font-weight:700;color:var(--dim)">إضافة حصة جديدة</div></div>
+      </div>
+    </div>
+
+    <!-- SUBSCRIPTIONS -->
+    <div class="screen" id="screen-subscriptions">
+      <div class="pgrid">
+        <div class="pcard" onclick="openModal('modal-plan-month')"><div class="pname">🌱 اشتراك شهري</div><div class="pdur">30 يوم — حصة واحدة</div><div class="pprice">400 <span>ج.م / شهر</span></div><div class="pfeats"><div class="pf"><div class="fd"></div>دخول حصة واحدة</div><div class="pf"><div class="fd"></div>حجز مسبق</div><div class="pf"><div class="fd"></div>خزانة شخصية</div></div></div>
+        <div class="pcard feat" onclick="openModal('modal-plan-3month')"><div class="pbadge">الأكثر شيوعًا</div><div class="pname">⚡ اشتراك 3 شهور</div><div class="pdur">90 يوم — حصتان يومياً</div><div class="pprice">950 <span>ج.م</span></div><div class="pfeats"><div class="pf"><div class="fd"></div>حصتان يومياً</div><div class="pf"><div class="fd"></div>Open Gym</div><div class="pf"><div class="fd"></div>تجميد مرة</div><div class="pf"><div class="fd"></div>بروتين + مناشف</div></div></div>
+        <div class="pcard" onclick="openModal('modal-plan-year')"><div class="pname">👑 اشتراك سنوي</div><div class="pdur">365 يوم — كل الحصص</div><div class="pprice">3,200 <span>ج.م / سنة</span></div><div class="pfeats"><div class="pf"><div class="fd"></div>كل الحصص بدون حد</div><div class="pf"><div class="fd"></div>Open Gym 24/7</div><div class="pf"><div class="fd"></div>تجميد 3 مرات</div><div class="pf"><div class="fd"></div>جلسة PT مجانية</div></div></div>
+      </div>
+      <div class="card" style="margin-top:0">
+        <div class="ch"><div class="ct">💳 اشتراكات قيد التجديد</div><span class="cl">الكل</span></div>
+        <div class="stbl">
+          <div class="sth"><div>العضو</div><div>نوع الاشتراك</div><div>البداية</div><div>الانتهاء</div><div>المتبقي</div><div>الحالة</div></div>
+          <div class="str" onclick="openMemberModal('سامي حسن','س','#22C55E','011-7788-9900','HIIT','شهري','5 يونيو 2026','منتهي','0')"><div class="mc2"><div class="tav" style="background:linear-gradient(135deg,#22C55E,#16A34A)">س</div><div><div class="tn">سامي حسن</div></div></div><div>شهري — HIIT</div><div>5 مايو</div><div>5 يونيو</div><div><div class="pm"><div class="pmf" style="width:5%"></div></div></div><div><span class="tag texp">منتهي</span></div></div>
+          <div class="str" onclick="openMemberModal('محمود رضا','م','#D42B2B','010-5555-2201','Chest & Back','شهري','30 يونيو 2026','نشط','47')"><div class="mc2"><div class="tav" style="background:linear-gradient(135deg,#D42B2B,#A81E1E)">م</div><div><div class="tn">محمود رضا</div></div></div><div>شهري — Chest</div><div>1 يونيو</div><div>30 يونيو</div><div><div class="pm"><div class="pmf" style="width:40%"></div></div></div><div><span class="tag tok">نشط</span></div></div>
+          <div class="str" onclick="openMemberModal('عمر طارق','ع','#3B82F6','010-1122-3344','كل الحصص','سنوي','1 يناير 2027','مجمد','180')"><div class="mc2"><div class="tav" style="background:linear-gradient(135deg,#3B82F6,#1D4ED8)">ع</div><div><div class="tn">عمر طارق</div></div></div><div>سنوي — الكل</div><div>1 يناير 26</div><div>1 يناير 27</div><div><div class="pm"><div class="pmf" style="width:45%"></div></div></div><div><span class="tag tfrz">مجمد</span></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOOKINGS -->
+    <div class="screen" id="screen-bookings">
+      <div class="bkhead">
+        <div class="dpill active" onclick="setPill(this)">اليوم</div>
+        <div class="dpill" onclick="setPill(this)">غدًا</div>
+        <div class="dpill" onclick="setPill(this)">الجمعة</div>
+        <div class="dpill" onclick="setPill(this)">السبت</div>
+        <div class="dpill" onclick="setPill(this)">الأحد</div>
+      </div>
+      <div class="bkgrid">
+        <div class="bkcard" onclick="openClassModal('Chest & Back','💪','محمد علي','14','20','70')"><div class="bktb"><div class="t">7:00</div><div class="ap">ص</div></div><div class="bki"><h4>💪 Chest & Back</h4><p>محمد علي • قاعة A</p><div class="bavs"><div class="bav" style="background:#D42B2B">م</div><div class="bav" style="background:#F59E0B">ك</div><div class="bav" style="background:#22C55E">س</div><div class="bmore">+11</div></div></div><span class="bcap" style="background:rgba(34,197,94,0.12);color:var(--ok)">14/20</span></div>
+        <div class="bkcard" onclick="openClassModal('Cardio Blast','🔥','أحمد سامي','20','20','100')"><div class="bktb"><div class="t">9:00</div><div class="ap">ص</div></div><div class="bki"><h4>🔥 Cardio Blast</h4><p>أحمد سامي • قاعة B</p><div class="bavs"><div class="bav" style="background:#F59E0B">ف</div><div class="bav" style="background:#3B82F6">ع</div><div class="bmore">+18</div></div></div><span class="bcap" style="background:rgba(239,68,68,0.12);color:var(--err)">20/20</span></div>
+        <div class="bkcard" onclick="openClassModal('HIIT Training','⚡','كريم حسن','8','15','53')"><div class="bktb"><div class="t">5:00</div><div class="ap">م</div></div><div class="bki"><h4>⚡ HIIT Training</h4><p>كريم حسن • قاعة C</p><div class="bavs"><div class="bav" style="background:#D42B2B">م</div><div class="bav" style="background:#22C55E">س</div><div class="bmore">+6</div></div></div><span class="bcap" style="background:rgba(34,197,94,0.12);color:var(--ok)">8/15</span></div>
+        <div class="bkcard" onclick="openClassModal('Legs & Glutes','🦵','محمد علي','5','20','25')"><div class="bktb"><div class="t">7:00</div><div class="ap">م</div></div><div class="bki"><h4>🦵 Legs & Glutes</h4><p>محمد علي • قاعة A</p><div class="bavs"><div class="bav" style="background:#F59E0B">ك</div><div class="bav" style="background:#3B82F6">ع</div><div class="bmore">+3</div></div></div><span class="bcap" style="background:rgba(34,197,94,0.12);color:var(--ok)">5/20</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODALS ══ -->
+
+<!-- Member Profile -->
+<div class="overlay" id="modal-member" onclick="closeOnBg(event,'modal-member')">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="mm-title">👤 ملف العضو</div>
+      <button class="modal-close" onclick="closeModal('modal-member')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="profile-hero">
+        <div class="profile-av" id="mm-av" style="background:linear-gradient(135deg,#D42B2B,#A81E1E)">م</div>
+        <div class="profile-info">
+          <h2 id="mm-name">محمود رضا</h2>
+          <p id="mm-sub">اشتراك شهري — Chest & Back</p>
+        </div>
+        <div class="ms ok" id="mm-status" style="margin-right:0">نشط</div>
+      </div>
+      <div class="profile-stats-row">
+        <div class="pstat"><div class="pv" id="mm-days">47</div><div class="pl">يوم متبقي</div></div>
+        <div class="pstat"><div class="pv">18</div><div class="pl">حصة حضرها</div></div>
+        <div class="pstat"><div class="pv">92%</div><div class="pl">نسبة الحضور</div></div>
+      </div>
+      <div class="info-row"><span class="lbl">📞 الهاتف</span><span class="val" id="mm-phone">010-5555-2201</span></div>
+      <div class="info-row"><span class="lbl">💳 الاشتراك</span><span class="val" id="mm-plan">شهري</span></div>
+      <div class="info-row"><span class="lbl">🤸 الحصة</span><span class="val" id="mm-class">Chest & Back</span></div>
+      <div class="info-row"><span class="lbl">📅 تاريخ الانتهاء</span><span class="val" id="mm-expiry">30 يونيو 2026</span></div>
+      <div class="info-row"><span class="lbl">📍 آخر دخول</span><span class="val">اليوم 7:02 ص</span></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-modal btn-danger" onclick="closeModal('modal-member');showToast('❄️ تم تجميد الاشتراك')">تجميد</button>
+      <button class="btn-modal btn-cancel" onclick="closeModal('modal-member')">إغلاق</button>
+      <button class="btn-modal btn-save" onclick="closeModal('modal-member');showToast('✅ تم تجديد الاشتراك بنجاح!')">تجديد الاشتراك ⚡</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Member -->
+<div class="overlay" id="modal-add-member" onclick="closeOnBg(event,'modal-add-member')">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">⚡ إضافة عضو جديد</div>
+      <button class="modal-close" onclick="closeModal('modal-add-member')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">الاسم الأول</label><input class="form-input" placeholder="أحمد"></div>
+        <div class="form-group"><label class="form-label">الاسم الأخير</label><input class="form-input" placeholder="محمد"></div>
+      </div>
+      <div class="form-group"><label class="form-label">رقم الهاتف</label><input class="form-input" placeholder="010-XXXX-XXXX"></div>
+      <div class="form-group"><label class="form-label">البريد الإلكتروني</label><input class="form-input" placeholder="ahmed@email.com"></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">نوع الاشتراك</label><select class="form-select"><option>شهري — 400 ج.م</option><option>3 شهور — 950 ج.م</option><option>6 شهور — 1,800 ج.م</option><option>سنوي — 3,200 ج.م</option></select></div>
+        <div class="form-group"><label class="form-label">الحصة</label><select class="form-select"><option>Chest & Back</option><option>Cardio Blast</option><option>HIIT Training</option><option>Legs & Glutes</option><option>Open Gym</option></select></div>
+      </div>
+      <div class="form-group"><label class="form-label">تاريخ البداية</label><input class="form-input" type="date" value="2026-06-12"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-modal btn-cancel" onclick="closeModal('modal-add-member')">إلغاء</button>
+      <button class="btn-modal btn-save" onclick="closeModal('modal-add-member');showToast('✅ تم إضافة العضو الجديد بنجاح! ⚡')">حفظ وإضافة ⚡</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Member -->
+<div class="overlay" id="modal-edit-member" onclick="closeOnBg(event,'modal-edit-member')">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="edit-title">✏️ تعديل بيانات العضو</div>
+      <button class="modal-close" onclick="closeModal('modal-edit-member')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">الاسم الكامل</label><input class="form-input" id="edit-name-input" value="محمود رضا"></div>
+      <div class="form-group"><label class="form-label">رقم الهاتف</label><input class="form-input" value="010-5555-2201"></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">نوع الاشتراك</label><select class="form-select"><option selected>شهري</option><option>3 شهور</option><option>سنوي</option></select></div>
+        <div class="form-group"><label class="form-label">الحصة</label><select class="form-select"><option selected>Chest & Back</option><option>Cardio Blast</option><option>HIIT Training</option></select></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-modal btn-danger" onclick="closeModal('modal-edit-member');showToast('🗑️ تم حذف العضو')">حذف</button>
+      <button class="btn-modal btn-cancel" onclick="closeModal('modal-edit-member')">إلغاء</button>
+      <button class="btn-modal btn-save" onclick="closeModal('modal-edit-member');showToast('✅ تم حفظ التعديلات')">حفظ التعديلات</button>
+    </div>
+  </div>
+</div>
+
+<!-- Class Detail -->
+<div class="overlay" id="modal-class" onclick="closeOnBg(event,'modal-class')">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="mc-title">تفاصيل الحصة</div>
+      <button class="modal-close" onclick="closeModal('modal-class')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="class-modal-header">
+        <div class="class-big-emoji" id="mc-emoji">💪</div>
+        <div><h2 id="mc-name" style="font-size:20px;font-weight:900;">Chest & Back</h2><p id="mc-schedule" style="font-size:12px;color:var(--m);margin-top:4px;">أحد - ثلاثاء - خميس • 7:00 ص</p></div>
+      </div>
+      <div class="trainer-row">
+        <div class="trainer-av" id="mc-tr-av">م</div>
+        <div class="trainer-info"><h4 id="mc-trainer">محمد علي</h4><p>مدرب معتمد • 5 سنين خبرة</p></div>
+        <div style="margin-right:auto;font-size:11px;color:var(--ok);">⭐ 4.9</div>
+      </div>
+      <div class="spots-bar-big">
+        <div class="plab"><span>المقاعد المحجوزة</span><strong id="mc-spots">14 / 20</strong></div>
+        <div class="pbar-big"><div class="pfill-big" id="mc-bar" style="width:70%"></div></div>
+      </div>
+      <div style="margin-top:16px;">
+        <div style="font-size:11px;font-weight:700;color:var(--m);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.5px;">الأعضاء المحجوزين</div>
+        <div class="members-chips">
+          <div class="chip"><div class="chip-av" style="background:#D42B2B">م</div>محمود رضا</div>
+          <div class="chip"><div class="chip-av" style="background:#F59E0B">ك</div>كريم أيمن</div>
+          <div class="chip"><div class="chip-av" style="background:#22C55E">س</div>سامي حسن</div>
+          <div class="chip"><div class="chip-av" style="background:#3B82F6">ع</div>عمر طارق</div>
+          <div class="chip"><div class="chip-av" style="background:#D42B2B">ي</div>يوسف</div>
+          <div class="chip" style="color:var(--m)">+9 آخرين</div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-modal btn-cancel" onclick="closeModal('modal-class')">إغلاق</button>
+      <button class="btn-modal btn-save" onclick="closeModal('modal-class');showToast('✅ تم إضافة حجز جديد للحصة')">+ إضافة حجز</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Class -->
+<div class="overlay" id="modal-add-class" onclick="closeOnBg(event,'modal-add-class')">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">➕ إضافة حصة جديدة</div>
+      <button class="modal-close" onclick="closeModal('modal-add-class')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">اسم الحصة</label><input class="form-input" placeholder="مثال: Upper Body Strength"></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">المدرب</label><select class="form-select"><option>محمد علي</option><option>أحمد سامي</option><option>كريم حسن</option><option>لينا عمر</option></select></div>
+        <div class="form-group"><label class="form-label">القاعة</label><select class="form-select"><option>قاعة A</option><option>قاعة B</option><option>قاعة C</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">الوقت</label><input class="form-input" type="time" value="07:00"></div>
+        <div class="form-group"><label class="form-label">عدد المقاعد</label><input class="form-input" type="number" value="20" min="1" max="50"></div>
+      </div>
+      <div class="form-group"><label class="form-label">أيام الأسبوع</label><select class="form-select" multiple style="height:80px;"><option selected>الأحد</option><option selected>الثلاثاء</option><option selected>الخميس</option><option>الإثنين</option><option>الأربعاء</option><option>السبت</option></select></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-modal btn-cancel" onclick="closeModal('modal-add-class')">إلغاء</button>
+      <button class="btn-modal btn-save" onclick="closeModal('modal-add-class');showToast('✅ تم إضافة الحصة الجديدة بنجاح!')">إضافة الحصة</button>
+    </div>
+  </div>
+</div>
+
+<!-- Revenue Modal -->
+<div class="overlay" id="modal-revenue" onclick="closeOnBg(event,'modal-revenue')">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">📊 تقرير الإيرادات</div>
+      <button class="modal-close" onclick="closeModal('modal-revenue')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:20px;">
+        <div class="pstat"><div class="pv">42,800</div><div class="pl">إيراد يونيو ج.م</div></div>
+        <div class="pstat"><div class="pv">+11%</div><div class="pl">نسبة النمو</div></div>
+        <div class="pstat"><div class="pv">247</div><div class="pl">اشتراك نشط</div></div>
+      </div>
+      <div class="info-row"><span class="lbl">🌱 اشتراكات شهرية</span><span class="val" style="color:var(--ok)">120 × 400 = 48,000 ج.م</span></div>
+      <div class="info-row"><span class="lbl">⚡ اشتراكات 3 شهور</span><span class="val" style="color:var(--warn)">85 × 317 = 26,945 ج.م</span></div>
+      <div class="info-row"><span class="lbl">👑 اشتراكات سنوية</span><span class="val" style="color:var(--blue)">42 × 267 = 11,214 ج.م</span></div>
+      <div class="info-row" style="border-top:1px solid rgba(212,43,43,0.3);margin-top:8px;padding-top:12px;"><span class="lbl" style="font-weight:700;color:#fff;">الإجمالي</span><span class="val" style="color:var(--red);font-size:16px;font-family:'Barlow Condensed',sans-serif;">86,159 ج.م</span></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-modal btn-cancel" onclick="closeModal('modal-revenue')">إغلاق</button>
+      <button class="btn-modal btn-save" onclick="closeModal('modal-revenue');showToast('📊 جاري تصدير التقرير...')">📤 تصدير PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- Plan Modals -->
+<div class="overlay" id="modal-plan-month" onclick="closeOnBg(event,'modal-plan-month')">
+  <div class="modal"><div class="modal-header"><div class="modal-title">🌱 تفاصيل الاشتراك الشهري</div><button class="modal-close" onclick="closeModal('modal-plan-month')">✕</button></div><div class="modal-body"><div class="pstat" style="margin-bottom:16px;"><div class="pv">400 ج.م</div><div class="pl">شهرياً</div></div><div class="info-row"><span class="lbl">عدد المشتركين</span><span class="val">120 عضو</span></div><div class="info-row"><span class="lbl">الإيراد الشهري</span><span class="val" style="color:var(--ok)">48,000 ج.م</span></div><div class="info-row"><span class="lbl">متوسط التجديد</span><span class="val">78%</span></div></div><div class="modal-footer"><button class="btn-modal btn-cancel" onclick="closeModal('modal-plan-month')">إغلاق</button><button class="btn-modal btn-save" onclick="closeModal('modal-plan-month');showToast('✅ تم تعديل الاشتراك')">تعديل السعر</button></div></div>
+</div>
+<div class="overlay" id="modal-plan-3month" onclick="closeOnBg(event,'modal-plan-3month')">
+  <div class="modal"><div class="modal-header"><div class="modal-title">⚡ تفاصيل اشتراك 3 شهور</div><button class="modal-close" onclick="closeModal('modal-plan-3month')">✕</button></div><div class="modal-body"><div class="pstat" style="margin-bottom:16px;"><div class="pv">950 ج.م</div><div class="pl">كل 3 شهور</div></div><div class="info-row"><span class="lbl">عدد المشتركين</span><span class="val">85 عضو</span></div><div class="info-row"><span class="lbl">الإيراد الشهري</span><span class="val" style="color:var(--ok)">26,945 ج.م</span></div><div class="info-row"><span class="lbl">الأكثر مبيعاً</span><span class="val" style="color:var(--red)">✅ نعم</span></div></div><div class="modal-footer"><button class="btn-modal btn-cancel" onclick="closeModal('modal-plan-3month')">إغلاق</button><button class="btn-modal btn-save" onclick="closeModal('modal-plan-3month');showToast('✅ تم تعديل الاشتراك')">تعديل السعر</button></div></div>
+</div>
+<div class="overlay" id="modal-plan-year" onclick="closeOnBg(event,'modal-plan-year')">
+  <div class="modal"><div class="modal-header"><div class="modal-title">👑 تفاصيل الاشتراك السنوي</div><button class="modal-close" onclick="closeModal('modal-plan-year')">✕</button></div><div class="modal-body"><div class="pstat" style="margin-bottom:16px;"><div class="pv">3,200 ج.م</div><div class="pl">سنوياً</div></div><div class="info-row"><span class="lbl">عدد المشتركين</span><span class="val">42 عضو</span></div><div class="info-row"><span class="lbl">الإيراد السنوي</span><span class="val" style="color:var(--ok)">134,400 ج.م</span></div><div class="info-row"><span class="lbl">أعلى قيمة</span><span class="val" style="color:var(--warn)">👑 Premium</span></div></div><div class="modal-footer"><button class="btn-modal btn-cancel" onclick="closeModal('modal-plan-year')">إغلاق</button><button class="btn-modal btn-save" onclick="closeModal('modal-plan-year');showToast('✅ تم تعديل الاشتراك')">تعديل السعر</button></div></div>
+</div>
+
+<!-- Notifications Panel -->
+<div class="notif-panel" id="notif-panel">
+  <div class="nph"><h3>🔔 الإشعارات</h3><span onclick="toggleNotif();showToast('✅ تم تعليم الكل كمقروء')">تعليم الكل كمقروء</span></div>
+  <div class="notif-item" onclick="toggleNotif();openMemberModal('سامي حسن','س','#22C55E','011-7788-9900','HIIT','شهري','5 يونيو 2026','منتهي','0')"><div class="ni-dot"></div><div class="ni-text"><h4>اشتراك منتهي</h4><p>سامي حسن — انتهى منذ 7 أيام</p><div class="ni-time">منذ ساعتين</div></div></div>
+  <div class="notif-item" onclick="toggleNotif();showToast('📅 Cardio Blast ممتلئ')"><div class="ni-dot warn"></div><div class="ni-text"><h4>حصة ممتلئة</h4><p>Cardio Blast — 20/20 مقعد</p><div class="ni-time">منذ 3 ساعات</div></div></div>
+  <div class="notif-item" onclick="toggleNotif();openMemberModal('فارس خالد','ف','#F59E0B','010-9988-7766','Legs & Glutes','شهري','18 يونيو 2026','معلق','6')"><div class="ni-dot warn"></div><div class="ni-text"><h4>اشتراك قريب من الانتهاء</h4><p>فارس خالد — 6 أيام متبقية</p><div class="ni-time">منذ 5 ساعات</div></div></div>
+  <div class="notif-item" onclick="toggleNotif();showToast('👤 عضو جديد انضم')"><div class="ni-dot ok"></div><div class="ni-text"><h4>عضو جديد</h4><p>كريم أيمن — انضم للـ Open Gym</p><div class="ni-time">أمس</div></div></div>
+  <div class="notif-item" onclick="toggleNotif();openModal('modal-revenue')"><div class="ni-dot ok"></div><div class="ni-text"><h4>تقرير الشهر جاهز</h4><p>إيراد يونيو — 42,800 ج.م ▲ 11%</p><div class="ni-time">أمس</div></div></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// Intro lines
+(function(){const c=document.getElementById('ilines');for(let i=0;i<12;i++){const s=document.createElement('span');s.style.cssText=`left:${Math.random()*100}%;height:${80+Math.random()*120}px;animation-delay:${Math.random()*2.5}s;animation-duration:${2+Math.random()*1.5}s`;c.appendChild(s);}})();
+
+function startApp(){
+  const intro=document.getElementById('intro');
+  intro.style.transition='opacity 0.8s ease';intro.style.opacity='0';
+  setTimeout(()=>{intro.style.display='none';const app=document.getElementById('app');app.classList.add('visible','fadeIn');buildChart();animateCounters();},800);
+}
+
+function buildChart(){
+  const vals=[28000,33000,30500,37200,40100,42800];const mx=Math.max(...vals);const c=document.getElementById('chartBars');
+  vals.forEach((v,i)=>{const w=document.createElement('div');w.className='bw';const b=document.createElement('div');b.className='b'+(i===5?' hi':'');b.style.height=(v/mx*100)+'%';b.style.animationDelay=(0.3+i*0.08)+'s';w.appendChild(b);c.appendChild(w);});
+}
+
+function animateCounters(){
+  document.querySelectorAll('.count-num').forEach(el=>{const target=+el.dataset.target;const suffix=el.dataset.suffix||'';let current=0;const step=target/60;const timer=setInterval(()=>{current=Math.min(current+step,target);el.textContent=Math.floor(current).toLocaleString()+suffix;if(current>=target){clearInterval(timer);el.textContent=target.toLocaleString()+suffix;}},1200/60);});
+}
+
+let currentScreen='dashboard';
+function goTo(id,tabEl){
+  if(id===currentScreen)return;
+  document.getElementById('screen-'+currentScreen).classList.remove('active');
+  currentScreen=id;
+  const next=document.getElementById('screen-'+id);
+  next.classList.add('active','slide-in');
+  next.addEventListener('animationend',()=>next.classList.remove('slide-in'),{once:true});
+  document.querySelectorAll('.tb-tab').forEach(t=>t.classList.remove('active'));
+  if(tabEl)tabEl.classList.add('active');
+}
+
+// Modal system
+function openModal(id){document.getElementById(id).classList.add('show');}
+function closeModal(id){document.getElementById(id).classList.remove('show');}
+function closeOnBg(e,id){if(e.target===document.getElementById(id))closeModal(id);}
+
+function openMemberModal(name,letter,color,phone,cls,plan,expiry,status,days){
+  document.getElementById('mm-title').textContent='👤 '+name;
+  document.getElementById('mm-av').textContent=letter;
+  document.getElementById('mm-av').style.background=`linear-gradient(135deg,${color},${color}bb)`;
+  document.getElementById('mm-name').textContent=name;
+  document.getElementById('mm-sub').textContent=plan+' — '+cls;
+  document.getElementById('mm-phone').textContent=phone;
+  document.getElementById('mm-plan').textContent=plan;
+  document.getElementById('mm-class').textContent=cls;
+  document.getElementById('mm-expiry').textContent=expiry;
+  document.getElementById('mm-days').textContent=days;
+  const st=document.getElementById('mm-status');
+  st.textContent=status;
+  st.className='ms '+(status==='نشط'?'ok':status==='منتهي'?'exp':'frz');
+  openModal('modal-member');
+}
+
+function openEditModal(name){
+  document.getElementById('edit-title').textContent='✏️ تعديل: '+name;
+  document.getElementById('edit-name-input').value=name;
+  openModal('modal-edit-member');
+}
+
+function openClassModal(name,emoji,trainer,booked,total,pct){
+  document.getElementById('mc-title').textContent=emoji+' '+name;
+  document.getElementById('mc-emoji').textContent=emoji;
+  document.getElementById('mc-name').textContent=name;
+  document.getElementById('mc-trainer').textContent=trainer;
+  document.getElementById('mc-tr-av').textContent=trainer[0];
+  document.getElementById('mc-spots').textContent=booked+' / '+total;
+  document.getElementById('mc-bar').style.width=pct+'%';
+  openModal('modal-class');
+}
+
+// Notifications
+let notifOpen=false;
+function toggleNotif(){
+  notifOpen=!notifOpen;
+  document.getElementById('notif-panel').classList.toggle('show',notifOpen);
+}
+document.addEventListener('click',e=>{
+  if(notifOpen&&!e.target.closest('#notif-panel')&&!e.target.closest('#notif-btn')){
+    notifOpen=false;document.getElementById('notif-panel').classList.remove('show');
+  }
+});
+
+// Search & filter
+function filterMembers(val){
+  document.querySelectorAll('.mtr').forEach(r=>{
+    const name=r.querySelector('.tn')?.textContent||'';
+    r.style.display=name.includes(val)?'':'none';
+  });
+}
+
+let activeFilter='all';
+function setFilter(f,btn){
+  activeFilter=f;
+  document.querySelectorAll('.flt').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.mtr').forEach(r=>{
+    if(f==='all'){r.style.display='';}
+    else{const st=r.dataset.status;r.style.display=(st===f||f==='all')?'':'none';}
+  });
+}
+
+// Day pills
+function setPill(el){document.querySelectorAll('.dpill').forEach(p=>p.classList.remove('active'));el.classList.add('active');}
+
+// Toast
+let toastTimer;
+function showToast(msg){const t=document.getElementById('toast');t.innerHTML='<span>'+msg+'</span>';t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),3000);}
+
+// Keyboard ESC to close
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.overlay.show').forEach(o=>o.classList.remove('show'));});
+
+setTimeout(()=>{if(document.getElementById('intro').style.display!=='none')startApp();},6000);
+</script>
+</body>
+</html>
